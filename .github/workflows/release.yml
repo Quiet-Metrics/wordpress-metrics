@@ -1,0 +1,28 @@
+# Joint quiet-metrics.zip à chaque release publiée. L'archive « Source code »
+# de GitHub porte un dossier versionné : WordPress l'installerait à côté de
+# l'ancienne copie au lieu de la remplacer. Ici le dossier est toujours
+# quiet-metrics/, et .gitattributes (export-ignore) écarte ce qui ne sert
+# qu'au dépôt.
+name: Release zip
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  zip:
+    name: Build and attach quiet-metrics.zip
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the plugin header matches the tag
+        run: |
+          version=$(sed -n 's/^ \* Version: *//p' quiet-metrics.php)
+          test "v${version}" = "$TAG" || { echo "::error::Version ${version} in quiet-metrics.php does not match tag ${TAG}"; exit 1; }
+      - name: Build quiet-metrics.zip
+        run: git archive --format=zip --prefix=quiet-metrics/ -o quiet-metrics.zip HEAD
+      - name: Attach to the release
+        run: gh release upload "$TAG" quiet-metrics.zip --clobber
