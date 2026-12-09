@@ -3,6 +3,15 @@
 All notable changes to the Quiet Metrics WordPress plugin are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org).
 
+## [0.8.0] - 2026-12-09
+
+### Changed
+- **Script mode now measures.** The local `qm.js` sends visits from the visitor's browser straight to `{service}/api/v1/collect`, as a manual installation does, so the service sees the visitor's own IP and browser with no signature. The relay through the site's REST route (`/wp-json/quiet-metrics/v1/collect`), which never sent anything because it could not be signed, is removed, along with the admin notice that said script mode was unavailable. An ad blocker can stop script mode; server mode is unaffected. If the site sets a Content-Security-Policy, add the service address to `connect-src`.
+- In *both* mode, a page view received from the browser and from the server is kept once only when the secret key is filled in: without it, the server is seen with the host's IP and the visit counts twice.
+
+### Added
+- **Events declared in the HTML** (embedded tracker 0.5.0, script mode): `data-qm-event="Name"` on an element counts a click on it, and on a `<form>` counts a submission attempt, without reading any field name or value. Properties come from the element's `data-qm-event-<key>` attributes.
+
 ## [0.7.0] - 2026-10-26
 
 ### Changed

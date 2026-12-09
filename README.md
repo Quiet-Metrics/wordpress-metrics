@@ -4,7 +4,7 @@
 
 > 🇫🇷 [Version française](README.fr.md)
 
-Official WordPress plugin for Quiet Metrics (QuietSystems): audience measurement with no identification or tracking cookies, with first-party script collection, unblockable 100% server-side tracking, or both. No Composer dependency for the end user: the PHP SDK and the JS tracker are embedded.
+Official WordPress plugin for Quiet Metrics (QuietSystems): audience measurement with no identification or tracking cookies, with a script in the browser, server-side sending that ad blockers cannot see, or both. No Composer dependency for the end user: the PHP SDK and the JS tracker are embedded.
 
 ## Installation
 
@@ -37,9 +37,11 @@ Everything lives in Settings > Quiet Metrics (single `quiet_metrics_settings` op
 
 ## Usage
 
-### Script mode (first-party)
+### Script mode
 
-The plugin enqueues the local copy `assets/qm.js` with `defer` and the `data-site` and `data-endpoint` attributes. The `data-endpoint` points to the site's own REST route (`POST /wp-json/quiet-metrics/v1/collect`), which relays the raw body to `{service}/api/v1/collect` (2 s timeout, non-blocking, original `X-Forwarded-For` and `User-Agent` headers forwarded): the browser never talks to a third-party domain.
+The plugin enqueues the local copy `assets/qm.js` with `defer` and the `data-site` and `data-endpoint` attributes. The `data-endpoint` points to `{service}/api/v1/collect`: the visitor's browser sends straight to the service, which therefore sees the visitor's own IP and browser, with no signature needed. An ad blocker can stop it. If the site sets a Content-Security-Policy, add the service address to `connect-src`.
+
+Events declared in the HTML: `data-qm-event="Name"` on an element counts a click on it, on a `<form>` counts a submission, without reading any field. Properties come from `data-qm-event-<key>` attributes.
 
 Custom event in the browser (built-in queue, callable before the script loads):
 
@@ -49,7 +51,7 @@ Custom event in the browser (built-in queue, callable before the script loads):
 </script>
 ```
 
-### Server mode (unblockable)
+### Server mode (ad blockers cannot see it)
 
 Every page view from a non-excluded visitor is sent by PHP: decision on `template_redirect`, sending on `shutdown` through the embedded SDK (fire-and-forget socket, 400 ms cURL fallback, silent errors). Zero JavaScript, nothing to block browser-side.
 

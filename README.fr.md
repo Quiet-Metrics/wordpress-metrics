@@ -4,7 +4,7 @@
 
 > 🇬🇧 [English version](README.md)
 
-Plugin WordPress officiel de Quiet Metrics (QuietSystems) : mesure d'audience sans cookie d'identification ni de traçabilité, avec collecte first-party par script, tracking 100 % serveur imblocable, ou les deux. Aucune dépendance Composer chez l'utilisateur final : le SDK PHP et le tracker JS sont embarqués.
+Plugin WordPress officiel de Quiet Metrics (QuietSystems) : mesure d'audience sans cookie d'identification ni de traçabilité, avec un script dans le navigateur, un envoi par le serveur insensible aux bloqueurs de publicité, ou les deux. Aucune dépendance Composer chez l'utilisateur final : le SDK PHP et le tracker JS sont embarqués.
 
 ## Installation
 
@@ -37,9 +37,11 @@ Tout se passe dans Réglages > Quiet Metrics (option unique `quiet_metrics_setti
 
 ## Usage
 
-### Mode script (first-party)
+### Mode script
 
-Le plugin enqueue la copie locale `assets/qm.js` avec `defer` et les attributs `data-site` et `data-endpoint`. Le `data-endpoint` pointe vers la route REST du site lui-même (`POST /wp-json/quiet-metrics/v1/collect`), qui relaie le corps brut vers `{service}/api/v1/collect` (timeout 2 s, non bloquant, en-têtes `X-Forwarded-For` et `User-Agent` d'origine transmis) : le navigateur ne parle jamais à un domaine tiers.
+Le plugin enqueue la copie locale `assets/qm.js` avec `defer` et les attributs `data-site` et `data-endpoint`. Le `data-endpoint` pointe vers `{service}/api/v1/collect` : le navigateur du visiteur envoie directement au service, qui voit donc l'IP et le navigateur du visiteur lui-même, sans signature. Un bloqueur de publicité peut l'arrêter. Si le site impose une Content-Security-Policy, ajoutez l'adresse du service à `connect-src`.
+
+Événements déclarés dans le HTML : `data-qm-event="Nom"` sur un élément compte un clic dessus, sur un `<form>` compte une soumission, sans lire aucun champ. Les propriétés viennent des attributs `data-qm-event-<clé>`.
 
 Événement personnalisé côté navigateur (file d'attente intégrée, appelable avant le chargement du script) :
 
@@ -49,7 +51,7 @@ Le plugin enqueue la copie locale `assets/qm.js` avec `defer` et les attributs `
 </script>
 ```
 
-### Mode serveur (imblocable)
+### Mode serveur (insensible aux bloqueurs)
 
 Chaque page vue d'un visiteur non exclu est envoyée par PHP : décision sur `template_redirect`, envoi sur `shutdown` via le SDK embarqué (socket fire-and-forget, repli cURL 400 ms, erreurs silencieuses). Zéro JavaScript, rien à bloquer côté navigateur.
 

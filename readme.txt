@@ -3,23 +3,23 @@ Contributors: quietmetrics
 Tags: analytics, statistiques, audience, rgpd, privacy
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 Requires PHP: 8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Mesure d'audience sans cookie de pistage pour WordPress : script first-party, tracking serveur imblocable, ou les deux.
+Mesure d'audience sans cookie de pistage pour WordPress : script dans le navigateur, envoi par le serveur, ou les deux.
 
 == Description ==
 
 Quiet Metrics connecte votre site WordPress au service de mesure d'audience Quiet Metrics, édité par QuietSystems. La mesure se fait sans cookie d'identification ni de traçabilité : rien de ce qui est écrit chez le visiteur ne le distingue de quiconque, et aucun identifiant ni empreinte persistante n'est posé sur son appareil. Deux cookies existent, valant `1` chez tout le monde : le marqueur d'exclusion, que le visiteur pose lui-même pour cesser d'être compté, et un cookie de continuité de visite de dix minutes, qui dit seulement qu'une visite est déjà en cours (voir la FAQ). Cette absence de cookie de mesure ne vaut pas à elle seule exemption de consentement : évaluez vos finalités, les fonctions activées et votre base légale.
 
-* **Mode script (first-party)** : le fichier qm.js est une copie locale servie par votre propre site, et les hits transiteraient par la REST API de votre site (route quiet-metrics/v1/collect) avant d'être relayés au service. Aucun domaine tiers côté navigateur. Ce mode n'est pas encore disponible : le relais exigerait une signature du site qui n'est pas encore implémentée, quelle que soit la clé secrète renseignée (voir la FAQ ci-dessous). Utilisez le mode serveur en attendant.
-* **Mode serveur (imblocable)** : les pages vues sont envoyées par PHP en fin de requête, sans JavaScript. Invisible pour les bloqueurs de publicité. Avec la clé secrète, les hits sont signés (HMAC) et le service prend en compte l'IP et le navigateur du visiteur.
+* **Mode script** : le fichier qm.js est une copie locale servie par votre propre site, et les visites partent du navigateur directement vers le service Quiet Metrics. Il compte aussi les pages servies par un cache pleine page et permet de déclarer des événements dans le HTML (`data-qm-event`), formulaires compris. Un bloqueur de publicité peut l'arrêter. Si votre site impose une Content-Security-Policy, ajoutez l'adresse du service à `connect-src`.
+* **Mode serveur** : les pages vues sont envoyées par PHP en fin de requête, sans JavaScript, donc insensibles aux bloqueurs de publicité. Avec la clé secrète, les hits sont signés (HMAC) et le service prend en compte l'IP et le navigateur du visiteur.
 * **Exclusions** : rôles connectés (administrateurs et éditeurs par défaut) et préfixes de chemins (un par ligne).
 * **Exclusion à la demande du visiteur** : une visite sur `?qm_ignore=1` et il cesse d'être compté, `?qm_ignore=0` le remet dans la mesure. Rien à régler : le plugin s'en charge pour les trois modes de collecte.
 * **Widget du tableau de bord** : avec un jeton de lecture, les chiffres des 30 derniers jours (visiteurs par jour cumulés, pages vues, sessions, pages les plus vues) dans le tableau de bord de WordPress, pour les administrateurs. Demande un compte Quiet Metrics au plan Pro ou Agence, ou en essai.
-* **Événements personnalisés** : qm('inscription', {plan: 'pro'}) côté navigateur, quiet_metrics_event('achat', array('montant' => 49)) côté PHP.
+* **Événements personnalisés** : `<button data-qm-event="Devis">` ou `<form data-qm-event="Contact">` dans le HTML, qm('inscription', {plan: 'pro'}) en JavaScript (mode script), quiet_metrics_event('achat', array('montant' => 49)) côté PHP. Une soumission de formulaire est comptée sans lire aucun champ.
 
 = Service externe =
 
@@ -56,7 +56,7 @@ Cela ne remplace pas les rôles et les chemins exclus des réglages : ceux-là a
 
 = À quoi sert la clé secrète ? =
 
-Elle permet de signer les hits (HMAC SHA-256) pour que le service fasse foi de l'IP, du User-Agent et de l'horodatage du visiteur transmis dans le payload, plutôt que de ceux de votre serveur. Le mode script en aurait besoin, mais son relais n'est pas encore signé : ce mode reste indisponible quelle que soit cette clé, et un message vous le signale dans l'administration ; ce sera corrigé à la publication du plugin. Le mode serveur, lui, fonctionne dès aujourd'hui et se signe avec cette clé ; sans elle, il compte avec les informations de la connexion sortante de votre serveur, la clé reste donc fortement recommandée.
+Elle permet de signer les hits (HMAC SHA-256) pour que le service fasse foi de l'IP, du User-Agent et de l'horodatage du visiteur transmis dans le payload, plutôt que de ceux de votre serveur. Le mode serveur se signe avec cette clé ; sans elle, il compte avec les informations de la connexion sortante de votre serveur, la clé est donc indispensable à ce mode. Le mode script n'en a pas besoin : c'est le navigateur du visiteur qui envoie.
 
 = Puis-je exclure certaines pages ou certains utilisateurs ? =
 
@@ -68,9 +68,13 @@ L'onglet SEO de Quiet Metrics n'explore que les sites qui prouvent appartenir au
 
 = Le mode « les deux » ne compte-t-il pas double ? =
 
-Non : le service déduplique les hits identiques rapprochés (même page, même visiteur, moins de 2 secondes d'écart).
+Non, si la clé secrète est renseignée : le service déduplique les pages vues identiques rapprochées (même page, même visiteur, moins de 2 secondes d'écart). Sans elle, le serveur est vu avec l'IP de votre hébergement, le visiteur n'est pas reconnu comme le même, et la page compte deux fois.
 
 == Changelog ==
+
+= 0.8.0 =
+* Script mode works: the browser sends visits straight to the Quiet Metrics service (the unsigned relay through the site's REST route is gone). Add the service address to `connect-src` if the site sets a Content-Security-Policy.
+* Events declared in the HTML: `data-qm-event="Name"` on an element counts a click, on a form counts a submission, without reading any field. Embedded tracker 0.5.0.
 
 = 0.7.0 =
 * Breaking: PHP 8.3 minimum (versions below are no longer security-supported). On an older PHP the plugin stays inactive and shows an admin notice.

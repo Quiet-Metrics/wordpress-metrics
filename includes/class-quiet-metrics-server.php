@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Tracking serveur des pages vues (imblocable par les bloqueurs).
+ * Tracking serveur des pages vues (insensible aux bloqueurs de publicité).
  */
 class Quiet_Metrics_Server {
 

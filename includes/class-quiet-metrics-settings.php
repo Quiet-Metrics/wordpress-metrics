@@ -183,7 +183,7 @@ class Quiet_Metrics_Settings {
 	 * @return void
 	 */
 	public function render_collect_section() {
-		echo '<p>' . esc_html__( 'Le mode script charge un fichier qm.js servi par votre propre site (first-party). Le mode serveur envoie les pages vues en PHP, sans JavaScript : il est invisible pour les bloqueurs.', 'quiet-metrics' ) . '</p>';
+		echo '<p>' . esc_html__( 'Le mode script charge un fichier qm.js servi par votre propre site, qui envoie les visites directement au service Quiet Metrics depuis le navigateur. Le mode serveur envoie les pages vues en PHP, sans JavaScript : il est insensible aux bloqueurs de publicité.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/**
@@ -213,7 +213,7 @@ class Quiet_Metrics_Settings {
 			esc_attr( self::OPTION_NAME ),
 			esc_attr( $settings['secret_key'] )
 		);
-		echo '<p class="description">' . esc_html__( 'Recommandée pour le mode serveur : les hits sont signés (HMAC) et le service prend en compte l\'IP et le navigateur du visiteur plutôt que ceux de votre serveur. Le mode script reste indisponible pour l\'instant quelle que soit cette clé (son relais n\'est pas encore signé) : utilisez le mode serveur en attendant.', 'quiet-metrics' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Indispensable au mode serveur : les envois sont signés (HMAC) et le service prend en compte l\'IP et le navigateur du visiteur plutôt que ceux de votre serveur. Le mode script n\'en a pas besoin : c\'est le navigateur du visiteur qui envoie.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/**
@@ -239,8 +239,8 @@ class Quiet_Metrics_Settings {
 	public function render_mode_field() {
 		$settings = quiet_metrics_get_settings();
 		$choices  = array(
-			'script' => __( 'Script (navigateur, first-party)', 'quiet-metrics' ),
-			'server' => __( 'Serveur (PHP, imblocable)', 'quiet-metrics' ),
+			'script' => __( 'Script (navigateur)', 'quiet-metrics' ),
+			'server' => __( 'Serveur (PHP, insensible aux bloqueurs)', 'quiet-metrics' ),
 			'both'   => __( 'Les deux', 'quiet-metrics' ),
 		);
 		printf( '<select name="%s[mode]">', esc_attr( self::OPTION_NAME ) );
@@ -253,7 +253,7 @@ class Quiet_Metrics_Settings {
 			);
 		}
 		echo '</select>';
-		echo '<p class="description">' . esc_html__( 'Le mode « Script » n\'est pas encore disponible : son relais depuis votre serveur exigerait une signature qui n\'est pas encore implémentée, quelle que soit la clé secrète. Le mode « Serveur » fonctionne dès aujourd\'hui, signé avec la clé secrète ci-dessus. Avec « Les deux », seul le serveur mesure pour l\'instant ; une fois le script disponible, le service dédupliquera les pages vues reçues en double.', 'quiet-metrics' ) . '</p>';
+		echo '<p class="description">' . esc_html__( '« Script » compte aussi les pages servies par un cache pleine page et permet les événements déclarés dans le HTML (data-qm-event), mais un bloqueur de publicité peut l\'arrêter. « Serveur » échappe aux bloqueurs, pas au cache. Avec « Les deux », le service ne garde qu\'une fois une page vue reçue des deux côtés, à condition que la clé secrète soit renseignée.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/** @return void */
