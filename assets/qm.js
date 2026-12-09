@@ -153,26 +153,50 @@
   // compter un clic de navigation comme un téléchargement.
   var DOWNLOAD_EXT = /\.(pdf|zip|rar|7z|gz|tar|docx?|xlsx?|pptx?|csv|txt|rtf|dmg|pkg|exe|msi|apk|mp3|mp4|wav|avi|mov|epub)($|\?)/i;
 
-  if (trackOutbound || trackDownloads) {
-    doc.addEventListener('click', function (e) {
-      var el = e.target;
-      while (el && el.tagName !== 'A') el = el.parentElement;
-      if (!el || !el.href || !/^https?:/.test(el.href)) return;
-
-      var url = el.protocol + '//' + el.host + el.pathname;
-
-      // Un téléchargement externe n'émet qu'UN événement, jamais les deux :
-      // deux événements pour un clic doubleraient la consommation de quota.
-      if (trackDownloads && DOWNLOAD_EXT.test(el.pathname || '')) {
-        send('event', 'Téléchargement', { url: url });
-        return;
-      }
-
-      if (trackOutbound && el.host && el.host !== loc.host) {
-        send('event', 'Lien sortant', { url: url });
-      }
-    }, true);
+  function eventName(el) {
+    return el.getAttribute ? trim((el.getAttribute('data-qm-event') || '').slice(0, 120)) : '';
   }
+
+  function eventProps(el) {
+    var props, attrs = el.attributes || [], m;
+    for (var i = 0; i < attrs.length; i++) {
+      m = /^data-qm-event-(.+)/.exec(attrs[i].name);
+      if (m) (props = props || {})[m[1]] = attrs[i].value;
+    }
+    return props;
+  }
+
+  doc.addEventListener('click', function (e) {
+    var el, hit;
+    for (el = e.target; el; el = el.parentElement) {
+      if (eventName(el)) {
+        if (el.tagName === 'FORM') return;
+        hit = hit || el;
+      }
+    }
+    if (hit) return send('event', eventName(hit), eventProps(hit));
+    if (!trackOutbound && !trackDownloads) return;
+
+    el = e.target;
+    while (el && el.tagName !== 'A') el = el.parentElement;
+    if (!el || !el.href || !/^https?:/.test(el.href)) return;
+
+    var url = el.protocol + '//' + el.host + el.pathname;
+
+    if (trackDownloads && DOWNLOAD_EXT.test(el.pathname || '')) {
+      send('event', 'Téléchargement', { url: url });
+      return;
+    }
+
+    if (trackOutbound && el.host && el.host !== loc.host) {
+      send('event', 'Lien sortant', { url: url });
+    }
+  }, true);
+
+  doc.addEventListener('submit', function (e) {
+    var form = e.target, name = eventName(form);
+    if (name && !/^get$/i.test(form.getAttribute('method'))) send('event', name, eventProps(form));
+  }, true);
 
   var queued = (win.qm && win.qm.q) || [];
   win.qm = function (name, props) { if (name) send('event', name, props); };
