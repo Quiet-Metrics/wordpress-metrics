@@ -253,7 +253,7 @@ class Quiet_Metrics_Settings {
 			);
 		}
 		echo '</select>';
-		echo '<p class="description">' . esc_html__( '« Script » compte aussi les pages servies par un cache pleine page et permet les événements déclarés dans le HTML (data-qm-event), mais un bloqueur de publicité peut l\'arrêter. « Serveur » échappe aux bloqueurs, pas au cache. Avec « Les deux », le service ne garde qu\'une fois une page vue reçue des deux côtés, à condition que la clé secrète soit renseignée.', 'quiet-metrics' ) . '</p>';
+		echo '<p class="description">' . esc_html__( '« Script » compte aussi les pages servies par un cache pleine page et permet les événements déclarés dans le HTML (data-qm-event), mais un bloqueur de publicité peut l\'arrêter. « Serveur » échappe aux bloqueurs, pas au cache. Avec « Les deux », une même page vue peut compter deux fois : le service n\'en garde qu\'une que si les deux envois arrivent à moins de 2 secondes d\'écart avec la même IP (clé secrète renseignée, ni proxy ni CDN devant votre serveur). Préférez un seul mode.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/** @return void */

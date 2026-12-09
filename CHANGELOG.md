@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [S
 
 ### Changed
 - **Script mode now measures.** The local `qm.js` sends visits from the visitor's browser straight to `{service}/api/v1/collect`, as a manual installation does, so the service sees the visitor's own IP and browser with no signature. The relay through the site's REST route (`/wp-json/quiet-metrics/v1/collect`), which never sent anything because it could not be signed, is removed, along with the admin notice that said script mode was unavailable. An ad blocker can stop script mode; server mode is unaffected. If the site sets a Content-Security-Policy, add the service address to `connect-src`.
-- In *both* mode, a page view received from the browser and from the server is kept once only when the secret key is filled in: without it, the server is seen with the host's IP and the visit counts twice.
+- *Both* mode is now real, and a page view can count twice there: the service keeps one only when the browser and server hits arrive less than 2 seconds apart with the same IP (secret key filled in, no proxy or CDN in front of the server). The settings and documentation now recommend a single mode.
 
 ### Added
 - **Events declared in the HTML** (embedded tracker 0.5.0, script mode): `data-qm-event="Name"` on an element counts a click on it, and on a `<form>` counts a submission attempt, without reading any field name or value. Properties come from the element's `data-qm-event-<key>` attributes.

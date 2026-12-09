@@ -68,7 +68,7 @@ L'onglet SEO de Quiet Metrics n'explore que les sites qui prouvent appartenir au
 
 = Le mode « les deux » ne compte-t-il pas double ? =
 
-Non, si la clé secrète est renseignée : le service déduplique les pages vues identiques rapprochées (même page, même visiteur, moins de 2 secondes d'écart). Sans elle, le serveur est vu avec l'IP de votre hébergement, le visiteur n'est pas reconnu comme le même, et la page compte deux fois.
+Parfois si. Le service ne garde qu'une page vue reçue des deux côtés que si les deux envois arrivent à moins de 2 secondes d'écart avec la même IP : il faut la clé secrète, et que votre serveur voie l'IP réelle du visiteur (ni proxy ni CDN devant lui). Une page lente ou un CDN suffisent à compter deux fois : préférez un seul mode.
 
 == Changelog ==
 
