@@ -2,7 +2,7 @@
  * Quiet Metrics qm.js : tracker d'audience sans cookie de pistage.
  * (c) La Boîte à Code (laboiteacode.fr) · https://quietmetrics.dev · Licence MIT.
  * Source de vérité : packages/tracker-js/tracker.js (la copie servie est resynchronisée).
- * Servi TEL QUEL, sans minification : environ 3,9 Ko compresses, pour un
+ * Servi TEL QUEL, sans minification : environ 3,5 Ko compresses, pour un
  * plafond annonce de 4 Ko. Les commentaires partent donc chez chaque
  * visiteur : les garder courts n'est pas une coquetterie de style.
  * ES5, aucun build requis.
@@ -154,7 +154,7 @@
   var DOWNLOAD_EXT = /\.(pdf|zip|rar|7z|gz|tar|docx?|xlsx?|pptx?|csv|txt|rtf|dmg|pkg|exe|msi|apk|mp3|mp4|wav|avi|mov|epub)($|\?)/i;
 
   function eventName(el) {
-    return el.getAttribute ? trim((el.getAttribute('data-qm-event') || '').slice(0, 120)) : '';
+    return typeof el.getAttribute == 'function' ? trim((el.getAttribute('data-qm-event') || '').slice(0, 120)) : '';
   }
 
   function eventProps(el) {
@@ -170,7 +170,7 @@
     var el, hit;
     for (el = e.target; el; el = el.parentElement) {
       if (eventName(el)) {
-        if (el.tagName === 'FORM') return;
+        if (/^form$/i.test(el.tagName)) return;
         hit = hit || el;
       }
     }
