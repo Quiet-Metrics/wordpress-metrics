@@ -17,8 +17,7 @@
   'use strict';
 
   var script = doc.currentScript;
-  if (!script || win.__qmLoaded) return;
-  win.__qmLoaded = true;
+  if (!script) return;
 
   var loc = win.location;
   var nav = win.navigator;
@@ -44,6 +43,7 @@
   var track404 = script.getAttribute('data-404') === 'true';
   var devMode = script.getAttribute('data-dev') === 'true';
   var respectDnt = script.getAttribute('data-dnt') === 'respect';
+  var proof = script.getAttribute('data-proof');
   var excluded = (script.getAttribute('data-exclude') || '')
     .split(',').map(trim).filter(Boolean);
 
@@ -101,17 +101,20 @@
     if (shouldIgnore()) return;
     var payload = {
       k: siteKey,
-      t: type,                                            // 'pageview' | 'event'
+      t: type,                                  // 'pageview' | 'event' | 'confirm'
       u: loc.protocol + '//' + loc.host + loc.pathname +
          loc.search.replace(DROPPED_PARAMS, '').replace(/^&/, '?') +
-         (trackHash ? loc.hash : ''),
-      r: doc.referrer.replace(/^([^/]*\/\/[^/]+).*/, '$1/') || null,
-      w: win.innerWidth || null,
-      l: (nav.languages && nav.languages[0]) || nav.language || null
+         (trackHash ? loc.hash : '')
     };
-    if (name) payload.n = String(name).slice(0, 120);
-    if (props) payload.p = props;
-    if (openVisit()) payload.c = 1;   // une visite était déjà en cours ici
+    if (type == 'confirm') payload.pr = proof;
+    else {
+      payload.r = doc.referrer.replace(/^([^/]*\/\/[^/]+).*/, '$1/') || null;
+      payload.w = win.innerWidth || null;
+      payload.l = (nav.languages && nav.languages[0]) || nav.language || null;
+      if (name) payload.n = String(name).slice(0, 120);
+      if (props) payload.p = props;
+      if (openVisit()) payload.c = 1;   // une visite était déjà en cours ici
+    }
 
     var body = JSON.stringify(payload);
     if (nav.sendBeacon && nav.sendBeacon(endpoint, body)) return;  // survit au unload
@@ -126,6 +129,21 @@
       xhr.send(body);
     }
   }
+
+  // Pré-rendu : rien ne part avant que la page soit montrée.
+  function whenShown(fn) {
+    if (doc.visibilityState === 'hidden' && doc.prerendering) {
+      doc.addEventListener('prerenderingchange', fn, { once: true });
+    } else fn();
+  }
+
+  var proofs = win.__qmProofs = win.__qmProofs || {};
+  if (proof && !proofs[proof]) {
+    proofs[proof] = 1;
+    whenShown(function () { send('confirm'); });
+  }
+  if (script.getAttribute('data-mode') == 'confirm' || win.__qmLoaded) return;
+  win.__qmLoaded = true;
 
 
   var lastPath = null;
@@ -211,9 +229,5 @@
     if (track404) send('event', '404', { path: loc.pathname });
   }
 
-  if (doc.visibilityState === 'hidden' && doc.prerendering) {
-    doc.addEventListener('prerenderingchange', firstHit, { once: true });
-  } else {
-    firstHit();
-  }
+  whenShown(firstHit);
 })(window, document);
