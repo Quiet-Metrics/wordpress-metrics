@@ -79,6 +79,7 @@ Parfois si. Le service ne garde qu'une page vue reçue des deux côtés que si l
 = 0.8.1 =
 * Settings and listing now say which mode to pick: script is recommended and stays the default; server mode is an advanced option that also counts bots that do not run JavaScript.
 * No behaviour change: updating does not change the mode of a site that is already configured.
+* Embeds tracker 0.6.0 and PHP client 0.8.0; nothing changes for WordPress sites, which do not offer render proof.
 
 = 0.8.0 =
 * Script mode works: the browser sends visits straight to the Quiet Metrics service (the unsigned relay through the site's REST route is gone). Add the service address to `connect-src` if the site sets a Content-Security-Policy.
