@@ -183,7 +183,7 @@ class Quiet_Metrics_Settings {
 	 * @return void
 	 */
 	public function render_collect_section() {
-		echo '<p>' . esc_html__( 'Le mode script charge un fichier qm.js servi par votre propre site, qui envoie les visites directement au service Quiet Metrics depuis le navigateur. Le mode serveur envoie les pages vues en PHP, sans JavaScript : il est insensible aux bloqueurs de publicité.', 'quiet-metrics' ) . '</p>';
+		echo '<p>' . esc_html__( 'Le mode script est le mode recommandé : votre site sert le fichier qm.js, et le navigateur du visiteur envoie la visite à Quiet Metrics. Seuls les navigateurs qui affichent vraiment la page sont comptés. Le mode serveur est une option avancée : PHP envoie chaque page servie, sans JavaScript.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/**
@@ -239,9 +239,9 @@ class Quiet_Metrics_Settings {
 	public function render_mode_field() {
 		$settings = quiet_metrics_get_settings();
 		$choices  = array(
-			'script' => __( 'Script (navigateur)', 'quiet-metrics' ),
-			'server' => __( 'Serveur (PHP, insensible aux bloqueurs)', 'quiet-metrics' ),
-			'both'   => __( 'Les deux', 'quiet-metrics' ),
+			'script' => __( 'Script (recommandé)', 'quiet-metrics' ),
+			'server' => __( 'Serveur (avancé : compte aussi les robots)', 'quiet-metrics' ),
+			'both'   => __( 'Les deux (avancé)', 'quiet-metrics' ),
 		);
 		printf( '<select name="%s[mode]">', esc_attr( self::OPTION_NAME ) );
 		foreach ( $choices as $value => $label ) {
@@ -253,7 +253,7 @@ class Quiet_Metrics_Settings {
 			);
 		}
 		echo '</select>';
-		echo '<p class="description">' . esc_html__( '« Script » compte aussi les pages servies par un cache pleine page et permet les événements déclarés dans le HTML (data-qm-event), mais un bloqueur de publicité peut l\'arrêter. « Serveur » échappe aux bloqueurs, pas au cache. Avec « Les deux », une même page vue peut compter deux fois : le service n\'en garde qu\'une que si les deux envois arrivent à moins de 2 secondes d\'écart avec la même IP (clé secrète renseignée, ni proxy ni CDN devant votre serveur). Préférez un seul mode.', 'quiet-metrics' ) . '</p>';
+		echo '<p class="description">' . esc_html__( '« Script » compte les navigateurs qui affichent vraiment la page, y compris les pages servies par un cache, et permet les événements déclarés dans le HTML (data-qm-event). Un visiteur qui utilise un bloqueur de publicité peut ne pas être compté. « Serveur » n\'est arrêté par aucun bloqueur, mais compte chaque page servie, y compris aux robots qui n\'exécutent pas le JavaScript : sur un site très visité par les robots, les chiffres peuvent être gonflés, parfois fortement. Il ne voit pas les pages servies par un cache. Avec « Les deux », une même page vue peut compter deux fois : le service n\'en garde qu\'une que si les deux envois arrivent à moins de 2 secondes d\'écart avec la même IP (clé secrète renseignée, ni proxy ni CDN devant votre serveur). Préférez un seul mode.', 'quiet-metrics' ) . '</p>';
 	}
 
 	/** @return void */

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Quiet Metrics
  * Plugin URI:        https://quietmetrics.dev
- * Description:       Mesure d'audience sans cookie de pistage pour WordPress : script dans le navigateur, envoi par le serveur insensible aux bloqueurs de publicité, ou les deux. Les données de mesure sont envoyées au service Quiet Metrics configuré dans les réglages.
- * Version:           0.8.0
+ * Description:       Mesure d'audience sans cookie de pistage pour WordPress : un script léger dans le navigateur par défaut, l'envoi par le serveur en option avancée. Les données de mesure sont envoyées au service Quiet Metrics configuré dans les réglages.
+ * Version:           0.8.1
  * Requires at least: 5.5
  * Requires PHP:      8.3
  * Author:            QuietSystems
@@ -48,7 +48,7 @@ if ( version_compare( PHP_VERSION, QUIET_METRICS_MINIMUM_PHP, '<' ) ) {
 	return;
 }
 
-define( 'QUIET_METRICS_VERSION', '0.8.0' );
+define( 'QUIET_METRICS_VERSION', '0.8.1' );
 define( 'QUIET_METRICS_PLUGIN_FILE', __FILE__ );
 define( 'QUIET_METRICS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'QUIET_METRICS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

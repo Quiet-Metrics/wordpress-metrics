@@ -4,7 +4,7 @@
 
 > 🇬🇧 [English version](README.md)
 
-Plugin WordPress officiel de Quiet Metrics (QuietSystems) : mesure d'audience sans cookie d'identification ni de traçabilité, avec un script dans le navigateur, un envoi par le serveur insensible aux bloqueurs de publicité, ou les deux. Aucune dépendance Composer chez l'utilisateur final : le SDK PHP et le tracker JS sont embarqués.
+Plugin WordPress officiel de Quiet Metrics (QuietSystems) : mesure d'audience sans cookie d'identification ni de traçabilité : un script léger dans le navigateur par défaut, l'envoi par le serveur en option avancée. Aucune dépendance Composer chez l'utilisateur final : le SDK PHP et le tracker JS sont embarqués.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Puis :
 
 1. Activez « Quiet Metrics » dans Extensions.
 2. Ouvrez Réglages > Quiet Metrics et collez la clé publique du site (`qm_pub_...`).
-3. Choisissez le mode de collecte.
+3. Laissez le mode de collecte sur `script`, le défaut.
 
 Aucun `composer install` : `includes/Client.php` et `includes/Tracker.php` sont des copies embarquées du SDK cœur ([php-metrics](https://github.com/Quiet-Metrics/php-metrics)) et `assets/qm.js` une copie du tracker ([tracker-js](https://github.com/Quiet-Metrics/tracker-js)).
 
@@ -37,7 +37,7 @@ Tout se passe dans Réglages > Quiet Metrics (option unique `quiet_metrics_setti
 
 ## Usage
 
-### Mode script
+### Mode script (par défaut)
 
 Le plugin enqueue la copie locale `assets/qm.js` avec `defer` et les attributs `data-site` et `data-endpoint`. Le `data-endpoint` pointe vers `{service}/api/v1/collect` : le navigateur du visiteur envoie directement au service, qui voit donc l'IP et le navigateur du visiteur lui-même, sans signature. Un bloqueur de publicité peut l'arrêter. Si le site impose une Content-Security-Policy, ajoutez l'adresse du service à `connect-src`.
 
@@ -51,9 +51,9 @@ Le plugin enqueue la copie locale `assets/qm.js` avec `defer` et les attributs `
 </script>
 ```
 
-### Mode serveur (insensible aux bloqueurs)
+### Mode serveur (option avancée)
 
-Chaque page vue d'un visiteur non exclu est envoyée par PHP : décision sur `template_redirect`, envoi sur `shutdown` via le SDK embarqué (socket fire-and-forget, repli cURL 400 ms, erreurs silencieuses). Zéro JavaScript, rien à bloquer côté navigateur.
+Chaque page vue d'un visiteur non exclu est envoyée par PHP : décision sur `template_redirect`, envoi sur `shutdown` via le SDK embarqué (socket fire-and-forget, repli cURL 400 ms, erreurs silencieuses). Zéro JavaScript, rien à bloquer côté navigateur. Son prix : il compte chaque page servie, y compris aux robots qui n'exécutent pas le JavaScript. Nos filtres en écartent une partie, pas tous : sur un site très visité par les robots, les chiffres peuvent être gonflés, parfois fortement.
 
 Événement personnalisé côté PHP, dans un thème ou un plugin :
 

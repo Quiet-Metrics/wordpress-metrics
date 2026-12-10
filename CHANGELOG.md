@@ -3,6 +3,12 @@
 All notable changes to the Quiet Metrics WordPress plugin are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org).
 
+## [0.8.1] - 2026-12-10
+
+### Changed
+- The settings screen and the plugin listing now say which mode to pick: script is the recommended mode and stays the default; server mode and *Both* are labelled advanced. Each mode states its cost: an ad blocker can stop script mode; server mode also counts bots that do not run JavaScript, which can inflate the figures of a site that bots visit a lot.
+- No behaviour change: nothing is sent differently, and updating does not change the mode of a site that is already configured.
+
 ## [0.8.0] - 2026-12-09
 
 ### Changed

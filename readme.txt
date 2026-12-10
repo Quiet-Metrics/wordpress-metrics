@@ -3,19 +3,19 @@ Contributors: quietmetrics
 Tags: analytics, statistiques, audience, rgpd, privacy
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 Requires PHP: 8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Mesure d'audience sans cookie de pistage pour WordPress : script dans le navigateur, envoi par le serveur, ou les deux.
+Mesure d'audience sans cookie de pistage pour WordPress : un script léger par défaut, l'envoi par le serveur en option avancée.
 
 == Description ==
 
 Quiet Metrics connecte votre site WordPress au service de mesure d'audience Quiet Metrics, édité par QuietSystems. La mesure se fait sans cookie d'identification ni de traçabilité : rien de ce qui est écrit chez le visiteur ne le distingue de quiconque, et aucun identifiant ni empreinte persistante n'est posé sur son appareil. Deux cookies existent, valant `1` chez tout le monde : le marqueur d'exclusion, que le visiteur pose lui-même pour cesser d'être compté, et un cookie de continuité de visite de dix minutes, qui dit seulement qu'une visite est déjà en cours (voir la FAQ). Cette absence de cookie de mesure ne vaut pas à elle seule exemption de consentement : évaluez vos finalités, les fonctions activées et votre base légale.
 
-* **Mode script** : le fichier qm.js est une copie locale servie par votre propre site, et les visites partent du navigateur directement vers le service Quiet Metrics. Il compte aussi les pages servies par un cache pleine page et permet de déclarer des événements dans le HTML (`data-qm-event`), formulaires compris. Un bloqueur de publicité peut l'arrêter. Si votre site impose une Content-Security-Policy, ajoutez l'adresse du service à `connect-src`.
-* **Mode serveur** : les pages vues sont envoyées par PHP en fin de requête, sans JavaScript, donc insensibles aux bloqueurs de publicité. Avec la clé secrète, les hits sont signés (HMAC) et le service prend en compte l'IP et le navigateur du visiteur.
+* **Mode script (recommandé, réglage d'origine)** : le fichier qm.js est une copie locale servie par votre propre site, et les visites partent du navigateur directement vers le service Quiet Metrics. Il compte aussi les pages servies par un cache pleine page et permet de déclarer des événements dans le HTML (`data-qm-event`), formulaires compris. Un visiteur qui utilise un bloqueur de publicité peut ne pas être compté. Si votre site impose une Content-Security-Policy, ajoutez l'adresse du service à `connect-src`.
+* **Mode serveur (option avancée)** : les pages vues sont envoyées par PHP en fin de requête, sans JavaScript. Aucun bloqueur de publicité ne l'arrête, mais il compte chaque page servie, y compris aux robots qui n'exécutent pas le JavaScript : sur un site très visité par les robots, les chiffres peuvent être gonflés, parfois fortement. Avec la clé secrète, les hits sont signés (HMAC) et le service prend en compte l'IP et le navigateur du visiteur.
 * **Exclusions** : rôles connectés (administrateurs et éditeurs par défaut) et préfixes de chemins (un par ligne).
 * **Exclusion à la demande du visiteur** : une visite sur `?qm_ignore=1` et il cesse d'être compté, `?qm_ignore=0` le remet dans la mesure. Rien à régler : le plugin s'en charge pour les trois modes de collecte.
 * **Widget du tableau de bord** : avec un jeton de lecture, les chiffres des 30 derniers jours (visiteurs par jour cumulés, pages vues, sessions, pages les plus vues) dans le tableau de bord de WordPress, pour les administrateurs. Demande un compte Quiet Metrics au plan Pro ou Agence, ou en essai.
@@ -34,7 +34,7 @@ Aucune donnée n'est envoyée tant que la clé publique du site n'est pas rensei
 1. Téléversez le dossier du plugin dans wp-content/plugins/, ou installez-le depuis l'écran Extensions.
 2. Activez « Quiet Metrics ».
 3. Ouvrez Réglages > Quiet Metrics et collez la clé publique de votre site (qm_pub_...), disponible dans votre tableau de bord Quiet Metrics.
-4. Choisissez le mode de collecte : script, serveur, ou les deux.
+4. Laissez le mode de collecte sur « Script », le réglage d'origine. Le mode serveur est une option avancée, décrite plus bas.
 
 == Frequently Asked Questions ==
 
@@ -66,11 +66,19 @@ Oui. Les rôles cochés dans les réglages (administrateurs et éditeurs par dé
 
 L'onglet SEO de Quiet Metrics n'explore que les sites qui prouvent appartenir au compte qui les a déclarés. Avec les clés publique et secrète renseignées, ajoutez `define( 'QUIET_METRICS_SEO_CRAWL', true );` dans wp-config.php (ou la variable d'environnement `QUIET_METRICS_SEO_CRAWL=true`) : le plugin sert alors cette preuve sur `/.well-known/quietmetrics.json`. Elle porte une empreinte HMAC de la clé secrète, jamais la clé elle-même. Sans ce réglage, rien n'est servi à cette adresse et aucun crawl n'a lieu.
 
+= Quel mode de collecte choisir ? =
+
+Le script, sauf raison précise. Il ne compte que les navigateurs qui affichent vraiment la page ; son prix : un visiteur qui utilise un bloqueur de publicité peut ne pas être compté. Le mode serveur n'est arrêté par aucun bloqueur, mais il compte aussi les robots qui n'exécutent pas le JavaScript, ce qui peut gonfler les chiffres. Passer à cette version ne change pas le mode d'un site déjà réglé.
+
 = Le mode « les deux » ne compte-t-il pas double ? =
 
 Parfois si. Le service ne garde qu'une page vue reçue des deux côtés que si les deux envois arrivent à moins de 2 secondes d'écart avec la même IP : il faut la clé secrète, et que votre serveur voie l'IP réelle du visiteur (ni proxy ni CDN devant lui). Une page lente ou un CDN suffisent à compter deux fois : préférez un seul mode.
 
 == Changelog ==
+
+= 0.8.1 =
+* Settings and listing now say which mode to pick: script is recommended and stays the default; server mode is an advanced option that also counts bots that do not run JavaScript.
+* No behaviour change: updating does not change the mode of a site that is already configured.
 
 = 0.8.0 =
 * Script mode works: the browser sends visits straight to the Quiet Metrics service (the unsigned relay through the site's REST route is gone). Add the service address to `connect-src` if the site sets a Content-Security-Policy.

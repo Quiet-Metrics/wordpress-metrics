@@ -4,7 +4,7 @@
 
 > 🇫🇷 [Version française](README.fr.md)
 
-Official WordPress plugin for Quiet Metrics (QuietSystems): audience measurement with no identification or tracking cookies, with a script in the browser, server-side sending that ad blockers cannot see, or both. No Composer dependency for the end user: the PHP SDK and the JS tracker are embedded.
+Official WordPress plugin for Quiet Metrics (QuietSystems): audience measurement with no identification or tracking cookies, a lightweight script in the browser by default, server-side sending as an advanced option. No Composer dependency for the end user: the PHP SDK and the JS tracker are embedded.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Then:
 
 1. Activate "Quiet Metrics" in Plugins.
 2. Open Settings > Quiet Metrics and paste the site's public key (`qm_pub_...`).
-3. Pick the collection mode.
+3. Leave the collection mode on `script`, the default.
 
 No `composer install`: `includes/Client.php` and `includes/Tracker.php` are embedded copies of the core SDK ([php-metrics](https://github.com/Quiet-Metrics/php-metrics)) and `assets/qm.js` a copy of the tracker ([tracker-js](https://github.com/Quiet-Metrics/tracker-js)).
 
@@ -37,7 +37,7 @@ Everything lives in Settings > Quiet Metrics (single `quiet_metrics_settings` op
 
 ## Usage
 
-### Script mode
+### Script mode (default)
 
 The plugin enqueues the local copy `assets/qm.js` with `defer` and the `data-site` and `data-endpoint` attributes. The `data-endpoint` points to `{service}/api/v1/collect`: the visitor's browser sends straight to the service, which therefore sees the visitor's own IP and browser, with no signature needed. An ad blocker can stop it. If the site sets a Content-Security-Policy, add the service address to `connect-src`.
 
@@ -51,9 +51,9 @@ Custom event in the browser (built-in queue, callable before the script loads):
 </script>
 ```
 
-### Server mode (ad blockers cannot see it)
+### Server mode (advanced option)
 
-Every page view from a non-excluded visitor is sent by PHP: decision on `template_redirect`, sending on `shutdown` through the embedded SDK (fire-and-forget socket, 400 ms cURL fallback, silent errors). Zero JavaScript, nothing to block browser-side.
+Every page view from a non-excluded visitor is sent by PHP: decision on `template_redirect`, sending on `shutdown` through the embedded SDK (fire-and-forget socket, 400 ms cURL fallback, silent errors). Zero JavaScript, nothing to block browser-side. Its cost: it counts every page served, including to bots that do not run JavaScript. Our filters remove some of them, not all: on a site that bots visit a lot, the figures can be inflated, sometimes heavily.
 
 Custom event in PHP, from a theme or a plugin:
 
